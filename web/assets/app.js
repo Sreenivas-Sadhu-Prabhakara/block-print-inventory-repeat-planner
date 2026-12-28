@@ -421,7 +421,7 @@
 
   function columnsTable(cols, caption) {
     var wrap = el("div", "tablewrap"); wrap.tabIndex = 0;
-    var t = el("table", "breakdown stack cols");
+    var t = el("table", "breakdown stack colplan");
     t.appendChild(el("caption", null, caption));
     var th = el("thead"), tr = el("tr");
     ["Column", "Starts at, mm", "Width printed, mm", "Drop, mm", ""].forEach(function (h, i) { var x = el("th", i > 0 && i < 4 ? "num" : null, h); tr.appendChild(x); });

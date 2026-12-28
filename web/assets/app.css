@@ -2,6 +2,8 @@
    not carry. Built from the kit's tokens so light and dark both work. No size
    is set by an inline style: the page's policy would block it silently. */
 
+/* The kit gives .row2/.row3 display:grid, which would override the hidden attribute. */
+[hidden] { display: none !important; }
 .tabs { margin: 18px 0; }
 .panel { margin-bottom: 22px; }
 .panel h3.sub { margin: 26px 0 8px; font-size: .98rem; }
@@ -101,3 +103,12 @@ svg.cloth .hatchline { fill: color-mix(in srgb, var(--warn) 45%, transparent); }
   .panel { border: none; padding: 0; margin: 0; }
   svg.cloth { max-height: none; }
 }
+
+/* Small status text: the kit's mid-tone warn/ok/bad fall just under AA on a
+   tinted surface in light mode, so text uses a darker derivative there. */
+:root { --warn-text: color-mix(in srgb, var(--warn) 78%, black); --ok-text: color-mix(in srgb, var(--ok) 80%, black); --bad-text: color-mix(in srgb, var(--bad) 88%, black); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --warn-text: var(--warn); --ok-text: var(--ok); --bad-text: var(--bad); } }
+:root[data-theme="dark"] { --warn-text: var(--warn); --ok-text: var(--ok); --bad-text: var(--bad); }
+.chip.red, .counts .c.red .n, .alertbox.bad h3, ul.findings li.bad .sev, .flash[data-level="bad"] { color: var(--bad-text); }
+.chip.amber, .counts .c.amber .n, .alertbox.warn h3, ul.findings li.warn .sev { color: var(--warn-text); }
+.chip.green, .counts .c.green .n, .alertbox.ok h3, ul.findings li.ok .sev, .flash[data-level="ok"] { color: var(--ok-text); }
