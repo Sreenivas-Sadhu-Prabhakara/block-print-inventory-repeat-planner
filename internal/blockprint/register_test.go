@@ -132,7 +132,7 @@ func designFixture(t *testing.T) *Register {
 	if err := r.PutDesign(Design{ID: "BUTI-01", Name: "Small buti", RepeatW: 150 * MM, RepeatH: 150 * MM, Layout: HalfDrop,
 		Passes:     []Pass{{Block: "out-1", Role: "outline"}, {Block: "FIL-1", Role: "fill"}, {Block: "FIL-2", Role: "background"}},
 		Colourways: []Colourway{{Name: "Indigo", Colours: []string{"black", "indigo", ""}}, {Name: "Madder", Colours: []string{"black", "red", "ivory"}}},
-	}); err != nil {
+	}, false); err != nil {
 		t.Fatal(err)
 	}
 	return r
@@ -180,17 +180,17 @@ func TestDesignValidation(t *testing.T) {
 	r := designFixture(t)
 	d := r.Designs[0]
 	d.Passes = append(d.Passes, Pass{Block: "NOPE"})
-	if err := r.PutDesign(d); err == nil {
+	if err := r.PutDesign(d, true); err == nil {
 		t.Fatal("a pass with an uncatalogued block was accepted")
 	}
 	d = r.Designs[0]
 	d.Colourways = append(d.Colourways, Colourway{Name: "indigo ", Colours: []string{"a", "b", "c"}})
-	if err := r.PutDesign(d); err == nil {
+	if err := r.PutDesign(d, true); err == nil {
 		t.Fatal("a colourway typed two ways was accepted")
 	}
 	d = r.Designs[0]
 	d.Colourways = []Colourway{{Name: "Short", Colours: []string{"a"}}}
-	if err := r.PutDesign(d); err == nil {
+	if err := r.PutDesign(d, true); err == nil {
 		t.Fatal("too few colours accepted")
 	}
 }
@@ -258,7 +258,7 @@ func TestColourwayWithMetresCannotBeDropped(t *testing.T) {
 	}
 	d := r.Designs[0]
 	d.Colourways = d.Colourways[:1]
-	if err := r.PutDesign(d); err == nil || !strings.Contains(err.Error(), "Madder") {
+	if err := r.PutDesign(d, true); err == nil || !strings.Contains(err.Error(), "Madder") {
 		t.Fatalf("dropping a colourway with logged metres: %v", err)
 	}
 }
@@ -274,5 +274,24 @@ func TestCSVExportDefusesFormulas(t *testing.T) {
 	}
 	if !strings.Contains(b.String(), "'=HYPERLINK") || !strings.Contains(b.String(), "10.00") {
 		t.Fatalf("csv:\n%s", b.String())
+	}
+}
+
+// Review: adding a design whose id matches an existing one (typed another
+// way) must be refused, not silently replace its repeat, layout and passes.
+func TestNewDesignCannotReplaceAnother(t *testing.T) {
+	r := designFixture(t)
+	other := Design{ID: "Buti 01", Name: "Big new buti", RepeatW: 200 * MM, RepeatH: 200 * MM, Layout: Straight,
+		Passes:     []Pass{{Block: "OUT-1", Role: "outline"}},
+		Colourways: []Colourway{{Name: "Indigo", Colours: []string{"black"}}, {Name: "Madder", Colours: []string{"red"}}}}
+	if err := r.PutDesign(other, false); err == nil || !strings.Contains(err.Error(), `already a design as "BUTI-01"`) {
+		t.Fatalf("a new design with a matching id: %v", err)
+	}
+	if d := r.Designs[0]; len(r.Designs) != 1 || d.RepeatW != 150*MM || d.Layout != HalfDrop || len(d.Passes) != 3 {
+		t.Fatalf("existing design changed: %+v", r.Designs)
+	}
+	other.ID = "NEW-9"
+	if err := r.PutDesign(other, true); err == nil || !strings.Contains(err.Error(), "no design") {
+		t.Fatalf("editing a design that does not exist: %v", err)
 	}
 }

@@ -52,6 +52,12 @@ func TestFullFlow(t *testing.T) {
 	call(t, h, "POST", "/api/design", `{"id":"BUTI-01","name":"Buti","repeatW":"150","repeatH":"150","layout":"half-drop",
 		"passes":[{"block":"OUT-1","role":"outline"},{"block":"FIL-1","role":"fill"}],
 		"colourways":[{"name":"Indigo","colours":["black","indigo"]}]}`, 200)
+	// A new design typed "buti 01" must not overwrite BUTI-01; Edit may change it.
+	other := `"id":"buti 01","repeatW":"200","repeatH":"200","layout":"straight","passes":[{"block":"OUT-1"}],"colourways":[{"name":"Indigo","colours":["black"]}]}`
+	call(t, h, "POST", "/api/design", `{`+other, 400)
+	call(t, h, "POST", "/api/design", `{"edit":true,"id":"BUTI-01","repeatW":"150","repeatH":"150","layout":"half-drop",
+		"passes":[{"block":"OUT-1","role":"outline"},{"block":"FIL-1","role":"fill"}],
+		"colourways":[{"name":"Indigo","colours":["black","indigo"]}]}`, 200)
 	call(t, h, "POST", "/api/move", `{"block":"FIL-1","kind":"missing"}`, 200)
 
 	plan := call(t, h, "POST", "/api/plan", `{"width":"112","widthUnit":"cm","length":"10","design":"buti-01","align":"selvedge"}`, 200)

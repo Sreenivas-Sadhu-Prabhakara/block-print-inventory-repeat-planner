@@ -449,10 +449,12 @@ func (r *Register) FindDesign(id string) (int, bool) {
 	return -1, false
 }
 
-// PutDesign adds a design or replaces one with the same id. A colourway that
+// PutDesign adds a design (edit false) or replaces the one with the same id
+// (edit true). Adding an id that matches an existing design is refused, so a
+// new design typed "Buti 01" cannot overwrite BUTI-01. A colourway that
 // already has metres logged against it cannot be removed or renamed, or its
 // totals would be orphaned without a word.
-func (r *Register) PutDesign(d Design) error {
+func (r *Register) PutDesign(d Design, edit bool) error {
 	d.ID, d.Name = Clean(d.ID), Clean(d.Name)
 	if Key(d.ID) == "" {
 		return errors.New("give the design an id with at least one letter or digit")
@@ -505,7 +507,12 @@ func (r *Register) PutDesign(d Design) error {
 		}
 	}
 	i, exists := r.FindDesign(d.ID)
-	if !exists {
+	switch {
+	case exists && !edit:
+		return fmt.Errorf("%q is already a design as %q (ids are matched ignoring case, spaces and punctuation): use Edit on that design to change it", d.ID, r.Designs[i].ID)
+	case !exists && edit:
+		return fmt.Errorf("no design %q to edit", d.ID)
+	case !exists:
 		r.Designs = append(r.Designs, d)
 		return nil
 	}

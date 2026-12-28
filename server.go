@@ -298,6 +298,7 @@ func (s *Server) handleMove(w http.ResponseWriter, r *http.Request) {
 }
 
 type designRequest struct {
+	Edit       bool                   `json:"edit"`
 	ID         string                 `json:"id"`
 	Name       string                 `json:"name"`
 	RepeatW    string                 `json:"repeatW"`
@@ -324,7 +325,7 @@ func (s *Server) handleDesign(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	d := blockprint.Design{ID: req.ID, Name: req.Name, RepeatW: rw, RepeatH: rh, Layout: blockprint.Layout(req.Layout), Passes: req.Passes, Colourways: req.Colourways}
-	if err := s.store.Write(func(reg *blockprint.Register) error { return reg.PutDesign(d) }); err != nil {
+	if err := s.store.Write(func(reg *blockprint.Register) error { return reg.PutDesign(d, req.Edit) }); err != nil {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}

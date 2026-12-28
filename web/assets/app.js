@@ -347,7 +347,7 @@
   byId("design-form").addEventListener("submit", function (e) {
     e.preventDefault();
     var id = draft.editing || byId("d-id").value;
-    api("POST", "api/design", { id: id, name: byId("d-name").value, repeatW: byId("d-w").value, repeatH: byId("d-h").value,
+    api("POST", "api/design", { edit: !!draft.editing, id: id, name: byId("d-name").value, repeatW: byId("d-w").value, repeatH: byId("d-h").value,
       layout: byId("d-layout").value, passes: draft.passes, colourways: draft.cws }).then(function () {
       resetDesign();
       return refresh().then(function () { flash("Saved design " + id + ".", "ok"); });
