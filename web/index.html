@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Block-Print Inventory &amp; Repeat Planner · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Block-Print Planner <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Textiles · hand block and screen printing · India</p>
+    <h1>Block and screen inventory, repeat planner and metres log</h1>
+    <p class="lede">Know where every block and screen is, and which ones have gone missing. Plan a design's repeat across the cloth with every part-strike shown, check its colour sequence against the blocks actually on the rack, and log metres printed per design and colourway.</p>
+    <div class="who">
+      <span class="pill">Bagru and Sanganeri block printers, screen-printing units, designers</span>
+      <span class="pill">Runs on your machine · nothing is sent anywhere</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="blocks" aria-pressed="true">Blocks &amp; screens</button>
+    <button type="button" data-tab="where" aria-pressed="false">Where they are</button>
+    <button type="button" data-tab="designs" aria-pressed="false">Designs</button>
+    <button type="button" data-tab="plan" aria-pressed="false">Repeat planner</button>
+    <button type="button" data-tab="metres" aria-pressed="false">Metres printed</button>
+    <button type="button" data-tab="data" aria-pressed="false">Data &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── catalogue ───────── -->
+  <section class="card panel" id="panel-blocks">
+    <h2>Catalogue</h2>
+    <div class="counts" id="counts"></div>
+    <div class="field">
+      <label for="block-filter">Find a block <span class="hint">code or name; case, spaces and dashes ignored</span></label>
+      <input type="text" id="block-filter" autocomplete="off" placeholder="e.g. R 12">
+    </div>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack" id="block-table">
+        <thead><tr><th>Code</th><th>What it prints</th><th>Kind</th><th class="num">Size, mm</th><th>Where</th><th>Last seen</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="block-empty" hidden>No blocks or screens catalogued yet. Add the first one below.</p>
+
+    <h3 class="sub" id="block-form-title">Add a block or screen</h3>
+    <form id="block-form" novalidate>
+      <div class="row2">
+        <div class="field"><label for="b-code">Code <span class="hint">as painted or tagged on it</span></label><input type="text" id="b-code" required placeholder="e.g. R-101"></div>
+        <div class="field"><label for="b-kind">Kind</label>
+          <select id="b-kind"><option value="block">Wooden block</option><option value="screen">Screen</option></select></div>
+      </div>
+      <div class="field"><label for="b-name">What it prints <span class="hint">optional</span></label><input type="text" id="b-name" placeholder="e.g. buti outline (rekh)"></div>
+      <div class="row2">
+        <div class="field"><label for="b-w">Measured width, mm <span class="hint">across the cloth, one decimal</span></label><div class="inp has-suf"><input type="text" inputmode="decimal" id="b-w" placeholder="e.g. 150"><span class="suf">mm</span></div></div>
+        <div class="field"><label for="b-h">Measured height, mm <span class="hint">along the cloth</span></label><div class="inp has-suf"><input type="text" inputmode="decimal" id="b-h" placeholder="e.g. 150"><span class="suf">mm</span></div></div>
+      </div>
+      <div class="row2" id="b-new-only">
+        <div class="field"><label for="b-loc">Kept at</label><input type="text" id="b-loc" list="loc-list" placeholder="e.g. Rack 3, shelf 2"></div>
+        <div class="field"><label for="b-at">Since <span class="hint">leave empty for now</span></label><input type="datetime-local" id="b-at"></div>
+      </div>
+      <div class="field"><label for="b-note">Note <span class="hint">optional</span></label><input type="text" id="b-note" placeholder="e.g. sheesham, one corner chipped"></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="b-save">Add to catalogue</button>
+        <button class="btn ghost" type="button" id="b-cancel" hidden>Cancel edit</button>
+      </div>
+      <p class="hint">A block's code cannot be changed once catalogued: its movement history and the designs that use it refer to it. Correcting a size changes every plan that uses the block straight away.</p>
+    </form>
+    <datalist id="loc-list"></datalist>
+  </section>
+
+  <!-- ───────── movements ───────── -->
+  <section class="card panel" id="panel-where" hidden>
+    <h2>Where every block is</h2>
+    <div id="attention"></div>
+
+    <h3 class="sub">Record a movement</h3>
+    <form id="move-form" novalidate>
+      <div class="row2">
+        <div class="field"><label for="m-block">Block or screen</label><select id="m-block"></select></div>
+        <div class="field"><label for="m-kind">What happened</label>
+          <select id="m-kind">
+            <option value="out">Taken out by someone</option>
+            <option value="placed">Put back / moved to a place</option>
+            <option value="seen">Seen in place during a count</option>
+            <option value="missing">Looked for, not found</option>
+            <option value="found">Found again</option>
+          </select></div>
+      </div>
+      <div class="row2">
+        <div class="field" id="m-loc-field"><label for="m-loc">Place</label><input type="text" id="m-loc" list="loc-list" placeholder="e.g. Rack 3, shelf 2"></div>
+        <div class="field" id="m-who-field"><label for="m-who">Taken by</label><input type="text" id="m-who" placeholder="printer's name"></div>
+        <div class="field"><label for="m-at">When it happened <span class="hint">empty for now</span></label><input type="datetime-local" id="m-at"></div>
+      </div>
+      <div class="field"><label for="m-note">Note <span class="hint">optional</span></label><input type="text" id="m-note" placeholder="e.g. for order 214"></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Record</button></div>
+    </form>
+    <p class="note">The log is append-only. An entry typed by mistake is voided by a new entry that gives the reason; nothing is edited or deleted. Where a block is now is worked out by replaying its entries in the order they happened, so a movement typed in late lands in the right place.</p>
+
+    <h3 class="sub">Blocks in each place</h3>
+    <div id="locations"></div>
+
+    <h3 class="sub">Movement log, newest first</h3>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack" id="move-table">
+        <thead><tr><th class="num">No.</th><th>Block</th><th>What</th><th>Happened</th><th>Recorded</th><th>Note</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="move-empty" hidden>No movements yet.</p>
+  </section>
+
+  <!-- ───────── designs ───────── -->
+  <section class="card panel" id="panel-designs" hidden>
+    <h2>Designs and their colour sequence</h2>
+    <div id="design-list"></div>
+    <p class="empty" id="design-empty" hidden>No designs yet. Catalogue the blocks first, then build the design below.</p>
+
+    <h3 class="sub" id="design-form-title">Add a design</h3>
+    <form id="design-form" novalidate>
+      <div class="row2">
+        <div class="field"><label for="d-id">Design id</label><input type="text" id="d-id" placeholder="e.g. BUTI-07"></div>
+        <div class="field"><label for="d-name">Name <span class="hint">optional</span></label><input type="text" id="d-name" placeholder="e.g. small buti on ground"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="d-w">Repeat width, mm</label><div class="inp has-suf"><input type="text" inputmode="decimal" id="d-w" placeholder="e.g. 150"><span class="suf">mm</span></div></div>
+        <div class="field"><label for="d-h">Repeat height, mm</label><div class="inp has-suf"><input type="text" inputmode="decimal" id="d-h" placeholder="e.g. 150"><span class="suf">mm</span></div></div>
+        <div class="field"><label for="d-layout">Layout</label>
+          <select id="d-layout"><option value="straight">Straight</option><option value="half-drop">Half-drop</option><option value="half-brick">Half-brick</option></select></div>
+      </div>
+      <h4 class="mini">Colour passes, in printing order</h4>
+      <div id="d-passes"></div>
+      <div class="btnrow"><button class="btn ghost" type="button" id="d-add-pass">Add a pass</button></div>
+      <h4 class="mini">Colourways <span class="hint">leave a colour empty where that pass is not printed</span></h4>
+      <div id="d-cws"></div>
+      <div class="btnrow"><button class="btn ghost" type="button" id="d-add-cw">Add a colourway</button></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="d-save">Save design</button>
+        <button class="btn ghost" type="button" id="d-cancel" hidden>Cancel edit</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── planner ───────── -->
+  <section class="card panel" id="panel-plan" hidden>
+    <h2>Plan a repeat across the cloth</h2>
+    <form id="plan-form" novalidate>
+      <div class="row2">
+        <div class="field"><label for="p-design">Design</label><select id="p-design"></select></div>
+        <div class="field"><label for="p-align">Start the repeat</label>
+          <select id="p-align"><option value="selvedge">From the left selvedge</option><option value="centre">Centred on the width</option></select></div>
+      </div>
+      <div class="row3" id="p-custom">
+        <div class="field"><label for="p-rw">Repeat width, mm</label><input type="text" inputmode="decimal" id="p-rw" placeholder="e.g. 150"></div>
+        <div class="field"><label for="p-rh">Repeat height, mm</label><input type="text" inputmode="decimal" id="p-rh" placeholder="e.g. 150"></div>
+        <div class="field"><label for="p-layout">Layout</label>
+          <select id="p-layout"><option value="straight">Straight</option><option value="half-drop">Half-drop</option><option value="half-brick">Half-brick</option></select></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="p-width">Cloth width</label><input type="text" inputmode="decimal" id="p-width" placeholder="e.g. 112"></div>
+        <div class="field"><label for="p-unit">Width unit</label>
+          <select id="p-unit"><option value="cm">cm</option><option value="in">inches</option><option value="mm">mm</option></select></div>
+        <div class="field"><label for="p-margin">Unprinted margin each side, mm</label><input type="text" inputmode="decimal" id="p-margin" placeholder="0"></div>
+      </div>
+      <div class="field"><label for="p-length">Length to print, metres</label><div class="inp has-suf"><input type="text" inputmode="decimal" id="p-length" placeholder="e.g. 25"><span class="suf">m</span></div></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Plan it</button><button class="btn ghost" type="button" id="p-print" hidden>Print the plan</button></div>
+    </form>
+    <div id="plan-out"></div>
+  </section>
+
+  <!-- ───────── production ───────── -->
+  <section class="card panel" id="panel-metres" hidden>
+    <h2>Metres printed, per design and colourway</h2>
+    <form id="run-form" novalidate>
+      <p class="note" id="r-correcting" hidden></p>
+      <div class="row2">
+        <div class="field"><label for="r-design">Design</label><select id="r-design"></select></div>
+        <div class="field"><label for="r-cw">Colourway</label><select id="r-cw"></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="r-m">Metres printed <span class="hint">to the centimetre, e.g. 42.5</span></label><div class="inp has-suf"><input type="text" inputmode="decimal" id="r-m" placeholder="e.g. 42.5"><span class="suf">m</span></div></div>
+        <div class="field"><label for="r-date">Printed on <span class="hint">empty for today</span></label><input type="date" id="r-date"></div>
+      </div>
+      <div class="field"><label for="r-note" id="r-note-label">Note <span class="hint">optional</span></label><input type="text" id="r-note" placeholder="e.g. order 214, table 2"></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="r-save">Log it</button>
+        <button class="btn ghost" type="button" id="r-cancel" hidden>Cancel correction</button>
+      </div>
+    </form>
+
+    <h3 class="sub">Totals</h3>
+    <div class="row2">
+      <div class="field"><label for="t-from">From</label><input type="date" id="t-from"></div>
+      <div class="field"><label for="t-to">To</label><input type="date" id="t-to"></div>
+    </div>
+    <div id="totals"></div>
+
+    <h3 class="sub">Production log, newest first</h3>
+    <p class="hint">Append-only. A wrong entry is put right with <em>Correct</em>, which records a new entry that replaces it in full (zero metres withdraws it). The old entry stays, struck through, so the totals can be traced.</p>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack" id="run-table">
+        <thead><tr><th class="num">No.</th><th>Design</th><th>Colourway</th><th class="num">Metres</th><th>Printed on</th><th>Note</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="run-empty" hidden>Nothing logged yet.</p>
+  </section>
+
+  <!-- ───────── data ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Data and settings</h2>
+    <form id="settings-form" novalidate>
+      <div class="row2">
+        <div class="field"><label for="s-days">Flag a block out for this many days</label><input type="number" id="s-days" min="1" max="365" step="1"></div>
+        <div class="field"><label for="s-tol">Size tolerance, mm <span class="hint">difference between a block and its repeat before a warning</span></label><input type="text" inputmode="decimal" id="s-tol"></div>
+      </div>
+      <p class="hint">Both are your own working figures, not a standard. The starting values (7 days, 0.5 mm) are only a place to begin.</p>
+      <div class="btnrow"><button class="btn primary" type="submit">Save settings</button></div>
+    </form>
+
+    <h3 class="sub">Export</h3>
+    <p class="hint">Plain CSV files for any spreadsheet. The logs export in full, voided and corrected entries included and marked.</p>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/blocks.csv" download="blocks.csv">Catalogue with current places</a>
+      <a class="btn ghost" href="api/movements.csv" download="movements.csv">Movement log</a>
+      <a class="btn ghost" href="api/production.csv" download="production.csv">Production log</a>
+    </div>
+
+    <h3 class="sub">Where your data lives</h3>
+    <p class="hint">Everything is in one JSON file on this machine, readable only by the user account that runs the tool. Back it up by copying that file. Two browsers on this machine see the same file; another computer or phone does not, because nothing is sent anywhere.</p>
+    <pre tabindex="0" id="data-file"></pre>
+
+    <h3 class="sub">Related Open MSME tools</h3>
+    <p class="hint">This tool does not check GI authorised-user status, ink chemistry or GST. These are separate tools in the same catalogue (addresses are plain text; this tool makes no outbound request).</p>
+    <pre tabindex="0">GI Textile Authenticity QR Passport          https://sreenivas-sadhu-prabhakara.github.io/gi-textile-authenticity-qr-passport/
+Dye &amp; Chemical RSL / ZDHC MRSL Register       https://sreenivas-sadhu-prabhakara.github.io/dye-chemical-rsl-zdhc-mrsl-compliance/
+Dye House Recipe &amp; Batch-Lot Manager         https://sreenivas-sadhu-prabhakara.github.io/dye-house-recipe-batch-lot-manager/
+Textile Unit-Costing Calculator              https://sreenivas-sadhu-prabhakara.github.io/fabric-saree-costing/</pre>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your data stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# the built binary
+/block-print-inventory-repeat-planner
+/block-print-inventory-repeat-planner.exe
+
+# the register — the owner's stock and production records, never commit them
+*-data.json
+*-data.json.tmp-*
+
+# scratch
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

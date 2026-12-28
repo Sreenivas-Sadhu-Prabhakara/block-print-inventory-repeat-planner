@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Block-Print Inventory &amp; Repeat Planner · Open MSME</title>
+<meta name="description" content="A free, offline tool for hand block and screen printers: catalogue every block and screen with where it is, plan a design's repeat across the cloth with every part-strike shown, check the colour sequence against the blocks on the rack, and log metres printed per design and colourway.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Block-Print Planner <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Textiles · hand block and screen printing · India</p>
+    <h1>Block-print inventory and repeat planner</h1>
+    <p class="lede">A printing unit holds hundreds of carved blocks and screens. Blocks go missing, and repeats misalign. This keeps every block and screen in one catalogue with a log of where it went, plans a design's repeat across the cloth without hiding the part-strikes at the selvedge, and logs the metres printed of each design in each colourway.</p>
+    <div class="who">
+      <span class="pill">Bagru and Sanganeri block printers, screen-printing units, textile designers</span>
+      <span class="pill">One binary · runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Catalogue with a movement log</h3><p>Every block or screen has a code, its measured size and a log: put on a rack, taken out by a printer, seen during a count, looked for and not found, found again. Where it is now is worked out from that log. A block out too long, reported missing or with no record shows at the top, never as "all clear".</p></div>
+      <div class="feat"><h3>Repeat planner</h3><p>Cloth width (cm, inches or mm), margins, length and the repeat: straight, half-drop or half-brick, started from the selvedge or centred. It gives the strikes per block, where each column starts, and every part-strike in millimetres and as a share of the block.</p></div>
+      <div class="feat"><h3>Colour sequence check</h3><p>A design lists its blocks in printing order and a colour for each pass in each colourway. Before printing, it checks each block is catalogued and was last recorded in a place, not missing or out, and is within your tolerance of the repeat size.</p></div>
+      <div class="feat"><h3>Metres printed</h3><p>An append-only log of metres per design and colourway, to the centimetre. A wrong entry is corrected by a new one that replaces it; the old one stays visible. Totals are added up from the log every time.</p></div>
+    </div>
+
+    <h2>Worked example (made up)</h2>
+    <p>The figures here are invented to show the arithmetic. They are not from any real unit.</p>
+    <p>A small buti design with a 150 × 150 mm repeat in half-drop, printed on 112 cm cloth with no margin, 10 m long, started from the left selvedge.</p>
+    <ul>
+      <li><strong>Across:</strong> 1120 ÷ 150 = 7 full repeats (1050 mm), with 70 mm left over. Every row ends in a part-strike 70 mm wide, 46.7% of the block. The tool says so; it does not round it away.</li>
+      <li><strong>Down:</strong> 10 000 ÷ 150 = 66 full repeats (9900 mm), then a last part row 100 mm deep.</li>
+      <li><strong>Half-drop:</strong> columns 2, 4, 6 and 8 start 75 mm lower. Each of those columns has a 75 mm half strike at the top, 66 full strikes, then 25 mm at the end: 68 strikes. The other four columns have 66 full and one 100 mm part: 67 strikes.</li>
+      <li><strong>Strikes of each block:</strong> 4 × 67 + 4 × 68 = <strong>540</strong>, of which 7 whole columns × 66 = <strong>462</strong> are full strikes and 78 are part-strikes.</li>
+      <li><strong>Block check:</strong> if the ground block was measured at 151 mm across, the tool warns that it is 1 mm over the repeat. If each strike is butted against the last, the error grows to 8 mm by the end of a row of 8 strikes.</li>
+    </ul>
+    <p>Logging 40 m of Indigo and 25.5 m of Madder, then correcting the first entry to 40.5 m, gives totals of 40.50 m and 25.50 m: 66.00 m in all. The 40 m entry stays in the log, struck through, marked "corrected by no. 3".</p>
+
+    <h2>How to run it</h2>
+    <ol class="steps">
+      <li>Install Go 1.25 or later.</li>
+      <li>Fetch the source and build it:
+<pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/block-print-inventory-repeat-planner
+cd block-print-inventory-repeat-planner
+go build</code></pre></li>
+      <li>Run it, and open the address it prints:
+<pre tabindex="0"><code>./block-print-inventory-repeat-planner -addr 127.0.0.1:8080 -data ./block-print-inventory-repeat-planner-data.json</code></pre></li>
+    </ol>
+    <p>Everything is kept in that one JSON file, readable only by your user account. Copy it to back it up. The tool makes no network connection of any kind. Two browser windows on the same machine see the same data. Another computer or phone does not.</p>
+
+    <h2>The rules it implements</h2>
+    <p>None. The catalogue entry for this tool names three regimes, and this tool implements none of them:</p>
+    <ul>
+      <li><strong>Geographical indications.</strong> Sanganeri Hand Block Printing (GI No. 147) and Bagru Hand Block Print (GI No. 183) are registered under the Geographical Indications of Goods (Registration and Protection) Act, 1999, according to the IP India GI public search. This tool does not check whether a print or a printer qualifies to use either name. See the separate GI Textile Authenticity QR Passport in Open MSME.</li>
+      <li><strong>GST.</strong> The tool computes no tax.</li>
+      <li><strong>OEKO-TEX and ink chemistry.</strong> The tool records colour names only and says nothing about whether an ink or dye is compliant. See the Dye &amp; Chemical RSL / ZDHC MRSL register in Open MSME.</li>
+    </ul>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It knows where a block is only from what was recorded. A block taken without an entry still reads as "in". Only a count on the racks finds that.</li>
+      <li>It cannot see a cracked block, worn carving, a screen with a pinhole, or a block whose registration pins have moved.</li>
+      <li>The drift warning assumes each strike is placed against the last. Printers who register to chalk lines or table stops do not build up error that way.</li>
+      <li>The days-out limit and the size tolerance are your own working figures, not a standard.</li>
+      <li>It does not cost a print, schedule a table, or track ink or dye stock.</li>
+    </ul>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your data stays on your machine.</span>
+  </div>
+</footer>
+<script src="assets/ui.js"></script>
+</body>
+</html>
